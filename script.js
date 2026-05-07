@@ -6,24 +6,20 @@ function getComputerChoice() {
     else return "scissors";
 }
 
-// PSEUDOCODE: Kullanıcıdan input al, lowercase yap ve döndür
-function getUserChoice() {
-    let userChoice = prompt("What is your choice: rock, paper, scissors?");
-    return userChoice.toLowerCase();
-}
 
-// PSEUDOCODE: Skor değişkenleri global olarak tanımlanır
+
 let humanScore = 0;
 let computerScore = 0;
 
-// PSEUDOCODE: Tek bir round oynanır
-//   - Bilgisayar ve kullanıcı seçimlerini al
-//   - Berabere mi? → mesaj döndür
-//   - Kullanıcı mı kazandı? → humanScore artır, mesaj döndür
-//   - Bilgisayar mı kazandı? → computerScore artır, mesaj döndür
-function playRound() {
+// Tek bir round oynanır
+function playRound(humanChoice) {
     let computerChoice = getComputerChoice();
-    let humanChoice = getUserChoice();
+    
+    // Bilgisayarın seçimini ekrana yazdır
+    const computerDiv = document.getElementById("computer-choice");
+    if (computerDiv) {
+        computerDiv.textContent = `Computer Choice: ${computerChoice}`;
+    }
 
     const winnerCombinations = {
         rock: "scissors",
@@ -31,36 +27,34 @@ function playRound() {
         scissors: "paper"
     };
 
+    let resultMsg = "";
+
     if (humanChoice === computerChoice) {
-        console.log("It's a tie!");                                         // ← DÜZELTİLDİ: return yerine console.log
+        resultMsg = "It's a tie!";
     } else if (winnerCombinations[humanChoice] === computerChoice) {
         humanScore += 1;
-        console.log(`You win this round! ${humanChoice} beats ${computerChoice}`);  // ← DÜZELTİLDİ
+        resultMsg = `You win this round! ${humanChoice} beats ${computerChoice}`;
     } else {
         computerScore += 1;
-        console.log(`You lose this round! ${computerChoice} beats ${humanChoice}`); // ← DÜZELTİLDİ
+        resultMsg = `You lose this round! ${computerChoice} beats ${humanChoice}`;
     }
+
+    // Skorları ve sonucu HTML üzerinde güncelle
+    const humanScoreSpan = document.querySelector("#score div:nth-child(1) span");
+    const computerScoreSpan = document.querySelector("#score div:nth-child(2) span");
+    const resultDiv = document.getElementById("result");
+    
+    if (humanScoreSpan) humanScoreSpan.textContent = `Human Score: ${humanScore}`;
+    if (computerScoreSpan) computerScoreSpan.textContent = `Computer Score: ${computerScore}`;
+    if (resultDiv) resultDiv.textContent = resultMsg;
 }
 
-// PSEUDOCODE: 5 kez playRound() çağır
-//   - Döngü bittikten sonra skorları karşılaştır
-//   - humanScore > computerScore → oyuncu kazandı
-//   - computerScore > humanScore → bilgisayar kazandı
-//   - Eşitse → berabere
-function playGame() {
-    for (let i = 0; i < 5; i++) {    // ← DÜZELTİLDİ: "let i" eksikti, i=5'ten başlamak yerine i=0'dan başla
-        playRound();
-    }
-
-    console.log(`\nFinal Score → You: ${humanScore} | Computer: ${computerScore}`);
-
-    if (humanScore > computerScore) {
-        console.log("YOU BEAT THE COMPUTER!!!");
-    } else if (computerScore > humanScore) {
-        console.log("AI WILL CONTROL THE WORLD :(");
-    } else {
-        console.log("It's a draw!");   // ← DÜZELTİLDİ: "You are a computer" mantıksızdı
-    }
-}
-
-playGame();
+// Butonlara event listener ekleme
+const buttons = document.querySelectorAll("#buttons button");
+buttons.forEach(button => {
+    button.addEventListener("click", (e) => {
+        e.preventDefault(); // Sayfayı yenilemesini engelle
+        const humanChoice = button.id; // rock, paper, veya scissors
+        playRound(humanChoice);
+    });
+});
